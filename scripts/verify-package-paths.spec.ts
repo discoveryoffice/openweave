@@ -19,7 +19,7 @@ function scan(file: string, source: string) {
     const path = join(root, file)
     mkdirSync(dirname(path), { recursive: true })
     writeFileSync(path, source)
-    return findPackagePathViolations(root, path, new Set(['tool-present']))
+    return findPackagePathViolations(root, path, new Set(['tool-present', 'coding-agent']))
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -69,5 +69,12 @@ describe('historical package references', () => {
     const file = 'docs/current.md'
     expect(scan(file, [currentReference, 'packages/hypothetical/unpublished/src/types.ts', removedReference].join('\n')))
       .toEqual([{ file, line: 3, ref: removedReference }])
+  })
+
+  it('ignores a packages path inside an external URL', () => {
+    const file = 'docs/current.md'
+    const external = 'https://github.com/earendil-works/pi/blob/v1.0.0/packages/coding-agent/src/core/extensions/types.ts'
+    expect(scan(file, [external, removedReference].join('\n')))
+      .toEqual([{ file, line: 2, ref: removedReference }])
   })
 })

@@ -57,6 +57,9 @@ function realPackageNames(repoRoot: string): Set<string> {
  */
 const PKG_REF = /\bpackages\/[A-Za-z0-9._/-]+/g
 
+/** A `packages/...` token inside a URL names an external repository, not this workspace. */
+const URL_BEFORE_REF = /\bhttps?:\/\/[^\s)]*$/
+
 function isDriftedPackageReference(repoRoot: string, packageNames: ReadonlySet<string>, ref: string): boolean {
   if (existsSync(resolve(repoRoot, ref))) return false
   // Ignore unbuilt `lib/` paths only under an existing depth-two package root:
@@ -92,6 +95,7 @@ export function findPackagePathViolations(repoRoot: string, absPath: string, pac
     ref => ref.replace(/[./]+$/, ''),
     ref => isDriftedPackageReference(repoRoot, packageNames, ref),
     historicalSchemaRegion,
+    (line, _raw, index) => URL_BEFORE_REF.test(line.slice(0, index)),
   )
 }
 

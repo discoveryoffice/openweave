@@ -23,3 +23,9 @@
 /deepseek-ai-dsh-memory-core/host-wiring-contract:
   en: 9fbe74c116fc9e36
   zh: 27dd7f7a860c32bc
+/deepseek-ai-dsh-memory-core/model-experience:
+  en: fde199e78db73318
+  zh: e68763a66515a078
+/deepseek-ai-dsh-memory-core/model-experience/kv-cache-effect:
+  en: 0c88b60ef5b17265
+  zh: 49bf72ac4c7b3f60

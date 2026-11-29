@@ -31,3 +31,11 @@ An entry carries a stable id (derived from its body when absent), the fact body,
 ## Host wiring contract
 
 This module only computes text. A Host-side memory plugin owns persistence (for example through `ctx.storageDomain`), registers `recall`/`remember` tools, injects the frozen resident slice into a stable `systemPrompt.section`, appends the incremental slice in `agent/pre-step`, and logs every injected line so model-visible ⟺ logged holds. Entries carry scope in their source namespace (`self:`, `team:`, `group:`), and `entriesForScope()` filters by it.
+
+## Model Experience
+
+Indirectly, through the Host that injects the rendered resident, incremental, and recall slices into model requests; this package only computes those strings.
+
+#### KV Cache effect
+
+Indirect: the frozen resident slice is meant to keep the system prompt byte-identical for prefix caching, while the Host owns request assembly.

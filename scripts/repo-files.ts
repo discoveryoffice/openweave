@@ -267,6 +267,7 @@ export function uniqueRepoFiles(
  * @param normalize - maps raw regex text to the reference the gate evaluates.
  * @param isViolation - returns true when the normalized reference is invalid.
  * @param excludedRange - optional selector of a zero-based, end-exclusive line range to leave unscanned.
+ * @param isIgnoredMatch - optional predicate suppressing a match by its line, raw text, and column.
  * @returns every rejected reference in source order.
  */
 export function findReferenceViolations(
@@ -276,6 +277,7 @@ export function findReferenceViolations(
   normalize: (raw: string) => string,
   isViolation: (ref: string) => boolean,
   excludedRange?: (file: string, source: string) => readonly [number, number] | undefined,
+  isIgnoredMatch?: (line: string, raw: string, index: number) => boolean,
 ): ReferenceViolation[] {
   const file = relative(root, absPath).split(sep).join('/')
   const out: ReferenceViolation[] = []
@@ -287,6 +289,7 @@ export function findReferenceViolations(
     const line = lines[i]
     if (line === undefined) continue
     for (const match of line.matchAll(pattern)) {
+      if (isIgnoredMatch?.(line, match[0], match.index)) continue
       const ref = normalize(match[0])
       if (isViolation(ref)) out.push({ file, line: i + 1, ref })
     }

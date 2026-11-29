@@ -21,7 +21,11 @@ export type {
   MemoryScope, ScoredEntry,
 } from './types.ts'
 
-/** Brand a string as a MemoryEntryId. */
+/**
+ * Brand a string as a MemoryEntryId.
+ * @param value - stable entry identity.
+ * @returns the branded memory entry id.
+ */
 export function memoryEntryId(value: string): MemoryEntryId {
   return value as MemoryEntryId
 }
@@ -182,7 +186,11 @@ export function renderRecallResults(results: readonly ScoredEntry[]): string[] {
   return results.map(({ entry }) => formatEntry(entry))
 }
 
-/** Resolve which read mode an entry uses by default: MEMORY.md is resident, a topic is on-demand. */
+/**
+ * Resolve which read mode an entry uses by default: MEMORY.md is resident, a topic is on-demand.
+ * @param topic - optional topic attached to the entry.
+ * @returns `resident` without a topic, otherwise `on-demand`.
+ */
 export function readModeOf(topic: string | undefined): MemoryReadMode {
   return topic === undefined ? 'resident' : 'on-demand'
 }

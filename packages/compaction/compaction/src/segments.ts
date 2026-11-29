@@ -81,12 +81,20 @@ export interface HandoffPackage {
   readonly inboundAnchors?: readonly VerbatimQuote[]
 }
 
-/** Brand a string as a BotId. */
+/**
+ * Brand a string as a BotId.
+ * @param value - stable Bot identity.
+ * @returns the branded Bot id.
+ */
 export function botId(value: string): BotId {
   return value as BotId
 }
 
-/** Brand an ordinal as a SegmentIndex. */
+/**
+ * Brand an ordinal as a SegmentIndex.
+ * @param value - zero-based segment ordinal.
+ * @returns the branded segment index.
+ */
 export function segmentIndex(value: number): SegmentIndex {
   return value as SegmentIndex
 }

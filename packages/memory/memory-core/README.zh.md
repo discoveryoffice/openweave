@@ -31,3 +31,11 @@ kind: "package-reference"
 ## Host 接线契约
 
 本模块只计算文本。Host 侧记忆插件负责持久化（例如通过 `ctx.storageDomain`）、注册 `recall`/`remember` 工具、把冻结的常驻片段注入稳定的 `systemPrompt.section`、在 `agent/pre-step` 追加增量片段，并记录每一条注入的行，从而保持 model-visible ⟺ logged。条目通过来源命名空间携带作用域（`self:`、`team:`、`group:`），`entriesForScope()` 按它过滤。
+
+## 模型体验
+
+间接影响：Host 会把渲染后的常驻、增量与召回片段注入模型请求，本包只负责计算这些字符串。
+
+#### KV 缓存影响
+
+间接影响：冻结的常驻片段用于保持系统提示词逐字节不变，以命中前缀缓存；请求组装由 Host 负责。

@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/side-chat/README.md
+/:
+  en: 6b9de5adcce8aba5
+  zh: 086c45771716ced8
+/deepseek-ai-dsh-side-chat:
+  en: db919a9ca1513bbd
+  zh: 5316adaecf97bee5
+/deepseek-ai-dsh-side-chat/summary:
+  en: fb6c1f62bde47523
+  zh: 1f93144254e77053
+/deepseek-ai-dsh-side-chat/command-and-claims:
+  en: 725b8ff071780d93
+  zh: 0f1e64e39b63167b
+/deepseek-ai-dsh-side-chat/request-and-dispatch:
+  en: 15d38a168013a022
+  zh: dc783c2f7f929f1f
+/deepseek-ai-dsh-side-chat/state-and-records:
+  en: 2618d5e6385b9ac6
+  zh: 033338422f41ef0b
+/deepseek-ai-dsh-side-chat/model-experience:
+  en: 49f4a368df75b8a6
+  zh: 4bd627439b8f398a
+/deepseek-ai-dsh-side-chat/model-experience/kv-cache-effect:
+  en: 3fc14bf087ac8944
+  zh: 37b455a5b98fa774
+/deepseek-ai-dsh-side-chat/known-limitations-and-deferred-work:
+  en: 31b7de9a2e259b5e
+  zh: fcd53c1a83495106

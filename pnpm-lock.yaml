@@ -7790,6 +7790,8 @@ importers:
 
   packages/coordination/handoff-core: {}
 
+  packages/coordination/message-ledger: {}
+
   packages/core/agent:
     dependencies:
       '@deepseek-ai/dsh-brand':

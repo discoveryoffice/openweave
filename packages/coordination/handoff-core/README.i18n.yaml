@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/coordination/handoff-core/README.md
+/:
+  en: e490bd7a55e57a45
+  zh: 16d4ffd4294225a0
+/deepseek-ai-dsh-handoff-core:
+  en: a6418d563e9b1370
+  zh: 4982d1bf5838e6ba
+/deepseek-ai-dsh-handoff-core/summary:
+  en: df9a1a9262c2d73b
+  zh: 8465b3bfc8b5d685
+/deepseek-ai-dsh-handoff-core/idempotent-delivery:
+  en: 7ee4784be8341e62
+  zh: 41ca0f823face073
+/deepseek-ai-dsh-handoff-core/semantic-loop-guard:
+  en: 714e8d6ef51d1029
+  zh: 37213e7ae6e309f3
+/deepseek-ai-dsh-handoff-core/status-and-result-bubbling:
+  en: 9a4d6022c06fa069
+  zh: 5ef12efbe727cd29
+/deepseek-ai-dsh-handoff-core/host-wiring-contract:
+  en: 13b87e4d208654cc
+  zh: c5e264d2fdbfd93d
+/deepseek-ai-dsh-handoff-core/model-experience:
+  en: d40976785d4308cb
+  zh: 5bf34cf60a493611
+/deepseek-ai-dsh-handoff-core/model-experience/kv-cache-effect:
+  en: 6228e611a87cb72f
+  zh: bb2372cec09960f5

@@ -40,3 +40,9 @@ None, as the pure ledger core computes immutable views and registers no prompt, 
 #### KV Cache effect
 
 None; the Host owns any prompt text derived from ledger views and its prefix-cache behavior.
+
+## Known Limitations and Deferred Work
+
+- The core performs no file IO; a Host owns ledger files, read windows, serial writes, and deletion.
+- No automatic retention or cleanup policy is applied; growth is bounded only by the owning product.
+- Anchor cells are data, not a rendered UI; Host views own presentation and refresh timing.

@@ -42,3 +42,9 @@ None, as the pure coordination core returns decisions to the Host and registers 
 #### KV Cache effect
 
 No direct effect; a Host that renders a handoff decision owns any prompt text and its prefix-cache behavior.
+
+## Known Limitations and Deferred Work
+
+- The core holds no durable receipt ledger; the Host must commit receipts before sending.
+- It never delivers messages, wakes agents, or writes Session events; all effects stay in the Host.
+- Result bubbling reports readiness only; the Host owns wake-up and single upstream delivery.

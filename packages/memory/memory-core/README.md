@@ -39,3 +39,9 @@ Indirectly, through the Host that injects the rendered resident, incremental, an
 #### KV Cache effect
 
 Indirect: the frozen resident slice is meant to keep the system prompt byte-identical for prefix caching, while the Host owns request assembly.
+
+## Known Limitations and Deferred Work
+
+- The core has no persistence; a Host owns storage, atomic journal writes, and tidying batches.
+- It registers no recall or remember tools and injects no text into prompts.
+- Budgets count characters only; token cost and cache behavior stay with the model adapter.

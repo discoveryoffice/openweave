@@ -29,3 +29,6 @@
 /deepseek-ai-dsh-side-chat-core/model-experience/kv-cache-effect:
   en: 7420d60fda5917ea
   zh: 6ac08ebdb8d1faa3
+/deepseek-ai-dsh-side-chat-core/known-limitations-and-deferred-work:
+  en: fe79453f878d7d05
+  zh: 05bd7877579b0ebd

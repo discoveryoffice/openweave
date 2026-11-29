@@ -40,3 +40,9 @@ None, as the pure core computes request specs and traces but registers no prompt
 #### KV Cache effect
 
 None; the Host copies the snapshot system prefix to preserve prefix reuse, and this package registers no prompt text.
+
+## Known Limitations and Deferred Work
+
+- The core takes no snapshot itself; the Host must supply a committed Session view.
+- It never dispatches a model call, executes a tool, cancels a request, or records usage.
+- Threads are data only; durable side-panel storage and tab lifecycle remain Host responsibilities.

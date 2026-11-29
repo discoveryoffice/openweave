@@ -7792,6 +7792,8 @@ importers:
 
   packages/coordination/message-ledger: {}
 
+  packages/coordination/side-chat-core: {}
+
   packages/core/agent:
     dependencies:
       '@deepseek-ai/dsh-brand':

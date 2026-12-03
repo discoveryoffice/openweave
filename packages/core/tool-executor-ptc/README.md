@@ -42,6 +42,8 @@ This package declares `ctx.ptcRuntime` and `ctx.systemPrompt` as required inject
 
 Shared dispatch events and the `ptc-mode` message-source declaration live in `@deepseek-ai/dsh-tool-executor-ptc/types`; Client code imports the same declarations through `@deepseek-ai/dsh-tool-executor-ptc/client`. Both entries exclude Host service declarations. Host policy extensions use `import type` from the package entry for `PtcDispatchLog` and `tools/ptc-dispatch-log` without mounting the executor.
 
+When `dsh-session-projection` is mounted, the executor registers the `ptcDispatches` projection. It folds `tool/ptc-dispatch-start` and `tool/ptc-dispatch` into one display-ready list per outer `run_code` call, in start order, and keeps a running row until the settle event arrives. The projection is log-only and replayable: the shipped Web `run_code` tool view renders those rows as nested dispatch details, and other tool views can read the same key. Client code imports the view types from `@deepseek-ai/dsh-tool-executor-ptc/client`, which also merges the `ptcDispatches` key into `SessionProjectionMap`.
+
 [Configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-tool-executor-ptc)
 
 -----
@@ -58,7 +60,7 @@ The executor receives the entire raw call batch and owns parsing, scheduling, ca
 
 The PTC executor exposes the reserved `run_code` transport and a deterministic SDK generated in the loaded runtime's language. Each SDK binding captures a frozen ToolSchema and passes it through the scheduler to its execution context. Before policy, a started call records only pairing ids, name, and normalized arguments; its settle event preserves the rendered result, optional presentation metadata, and structured error. Metadata is projected from that call’s canonical value and frozen; it changes neither the program value nor model content. Description and parameters remain transient and never enter Session events or SDK output. Calls are scheduled through a per-run pool that reuses the native concurrency contract. Under `ptc` alone, a model-direct call naming a program-only SDK tool resolves to `UNKNOWN_TOOL` before policy — the announced surface and the callable surface stay the same. Intermediate binding values are execution-local; only the outer `run_code` result has a hard size cap.
 
-New sub-calls use `<parent>:ptc:<n>` ids. Consumers treat these ids as opaque and correlate events by exact equality; restored historical ids retain their original bytes. The [PTC mode decision](../../../.agents/notes/implemented/feature/2026-06-15-ptc.md) owns durable naming and restoration rules.
+New sub-calls use `<parent>:ptc:<n>` ids. Consumers treat these ids as opaque and correlate events by exact equality; restored historical ids retain their original bytes. The local note `.agents/notes/implemented/feature/2026-06-15-ptc.md` owns durable naming and restoration rules.
 
 Successful image-bearing subcall results become deferred user-message context with `source.kind` set to `ptc-mode`. Other additional contexts retain their producing tool's attribution.
 

@@ -12,6 +12,7 @@ import { renderToolsSdkPy } from './py-types.ts'
 import { Config } from './config.ts'
 import { PtcCalls } from './ptc-calls.ts'
 import { CodeResetFailedError } from './errors.ts'
+import { ptcDispatchProjectionDefinition } from './dispatch-projection.ts'
 
 const PTC_ONLY_INSTRUCTION = `\`${RUN_CODE_NAME}\` is the only tool you can call directly — a tool call naming any other tool fails. Reach every tool the SDK declares below from inside the program.`
 
@@ -95,7 +96,9 @@ export class PtcExecutor implements ToolExecutor {
 export { Config } from './config.ts'
 export { CodeRunFailedError, CodeResetFailedError } from './errors.ts'
 export type { PtcDispatchLog } from './runtime-types.ts'
-export type { PtcDispatchStartEventData, PtcDispatchEventData } from './types.ts'
+export type {
+  PtcDispatchCallView, PtcDispatchEventData, PtcDispatchProjectionView, PtcDispatchStartEventData,
+} from './types.ts'
 export { jsonSchemaToTs, renderToolsSdk, type ToolSdkSchema } from './ts-types.ts'
 export { jsonSchemaToPy, renderToolsSdkPy } from './py-types.ts'
 
@@ -111,4 +114,7 @@ export const inject = ['tools', 'systemPrompt', 'ptcRuntime']
  */
 export function apply(ctx: Context, config: Config): void {
   ctx.tools.setExecutor(new PtcExecutor(ctx, config))
+  ctx.inject(['sessionProjections'], async (child) => {
+    await child.sessionProjections.register(ptcDispatchProjectionDefinition)
+  })
 }

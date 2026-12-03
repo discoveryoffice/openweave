@@ -27,7 +27,7 @@
 
 | 编号 | 下游报告的限制 | 状态 | 证据 | 下一步 |
 |---|---|---|---|---|
-| C1 | PTC preset 下模型可见的工具表现为 `run_code` 子调用，且单次程序运行有时长上限。 | 部分具备 | [PTC executor](../packages/core/tool-executor-ptc/README.zh.md)把内部派发事件保留为仅落日志；[spill policy](../packages/spill/spill-policy/README.zh.md)保留相同内容。 | 为内部派发事件提供由工具视图共用的展示 projection（投影）。 |
+| C1 | PTC preset 下模型可见的工具表现为 `run_code` 子调用，且单次程序运行有时长上限。 | 已解决 | [分派投影](../packages/core/tool-executor-ptc/src/dispatch-projection.ts)把仅落日志的 `tool/ptc-dispatch-start` 与 `tool/ptc-dispatch` 折叠为 `ptcDispatches`；[Web `run_code` 视图](../packages/client/ui-tool/src/client/tool/toolviews/run-code-row.tsx)展示这些行，[spill policy](../packages/spill/spill-policy/README.zh.md)继续约束超大内容。 | 无。 |
 | C2 | 命令全局注册，插件无法为某个 Session 隐藏或禁用全局命令。 | 已解决 | [commands](../packages/interaction/commands/README.zh.md)在发现、查找与执行时求值按 agent 的 `visible(agent)` 谓词；不可见的 agent 作用域同名覆盖可隐藏交付的全局命令；[tools](../packages/core/tools/README.zh.md)已用 `ctx.tools.restrict()` 作用域化工具遮罩。 | 无。 |
 | C3 | `@` 引用源全局注册，无法为某个 Session 隐藏或重排。 | 已解决 | [ui-input-trigger](../packages/client/ui-input-trigger/README.zh.md)用 `order` 排序分组，并通过 `ctx.inputTriggers.registerFilter()` 按会话隐藏任意已注册 source；[ui-reference](../packages/client/ui-reference/README.zh.md)就是这样的 source。 | 无。 |
 | C4 | 插件无法移除交付的指令菜单项。 | 已解决 | [commands](../packages/interaction/commands/README.zh.md)用不可见的作用域同名覆盖隐藏菜单项，注销后原命令恢复；其余菜单贡献由 [slots](subsystems/slots.zh.md)拥有。 | 无。 |

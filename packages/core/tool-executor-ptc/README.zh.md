@@ -42,6 +42,8 @@ kind: "package-reference"
 
 共享分派事件与 `ptc-mode` 消息来源声明位于 `@deepseek-ai/dsh-tool-executor-ptc/types`；Client 代码通过 `@deepseek-ai/dsh-tool-executor-ptc/client` 导入同一组声明。两个入口都不引入 Host 服务声明。Host 策略扩展通过包主入口的 `import type` 获取 `PtcDispatchLog` 与 `tools/ptc-dispatch-log`，无需挂载执行器。
 
+挂载 `dsh-session-projection` 时，执行器会注册 `ptcDispatches` 投影。它按开始顺序把 `tool/ptc-dispatch-start` 与 `tool/ptc-dispatch` 折叠成每个外层 `run_code` 调用的一组可展示数据，并在结算事件到达前保持运行中状态。该投影只落日志且可重放：随附的 Web `run_code` 工具视图把这些行渲染为嵌套的分派详情，其他工具视图也可以读取同一个键。Client 代码从 `@deepseek-ai/dsh-tool-executor-ptc/client` 导入视图类型，该入口同时把 `ptcDispatches` 键合并到 `SessionProjectionMap`。
+
 [配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-tool-executor-ptc)
 
 -----
@@ -58,7 +60,7 @@ kind: "package-reference"
 
 PTC 执行器公开保留的 `run_code` 传输，以及按所加载运行时语言生成的确定性 SDK。每个 SDK 绑定捕获冻结的 ToolSchema，经由调度器传入该次执行上下文。已开始的调用在策略之前只记录配对 id、名称和规范化参数；其结算事件保留渲染结果、可选展示元数据与结构化错误；元数据由该次调用的规范值投影并冻结，不改变程序读取的值或模型内容。描述与参数 schema 仅临时存活，不进入 Session 事件或 SDK 输出。调用通过复用原生并发约定的每次运行独有池调度。在纯 `ptc` 下，模型直呼仅供程序使用的 SDK 工具都会在策略之前解析为 `UNKNOWN_TOOL`——通告面与可调用面保持一致。中间绑定值只存在于执行局部；只有外层 `run_code` 结果有硬大小上限。
 
-新子调用使用 `<parent>:ptc:<n>` 标识。消费方将这些标识视为不透明值，并通过精确相等关联事件；恢复的历史标识保留原始字节。[PTC mode 决策](../../../.agents/notes/implemented/feature/2026-06-15-ptc.zh.md) 负责持久化命名与恢复规则。
+新子调用使用 `<parent>:ptc:<n>` 标识。消费方将这些标识视为不透明值，并通过精确相等关联事件；恢复的历史标识保留原始字节。本地笔记 `.agents/notes/implemented/feature/2026-06-15-ptc.zh.md` 负责持久化命名与恢复规则。
 
 成功且包含图片的子调用结果会成为延后的 user-message 上下文，其 `source.kind` 为 `ptc-mode`。其他 additional context 保留其生产工具的归属。
 

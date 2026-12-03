@@ -7,6 +7,31 @@
 import type { ToolCallId } from '@deepseek-ai/dsh-llm/brand'
 import type { ContentBlock } from '@deepseek-ai/dsh-llm/types'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type {} from '@deepseek-ai/dsh-session-projection/types'
+
+/** Display-ready state of one log-only sub-dispatch inside a `run_code` call. */
+export interface PtcDispatchCallView {
+  /** Opaque sub-call id, paired from the start and settle events. */
+  readonly subCallId: string
+  /** Id of the immediately enclosing call (`run_code` for top-level sub-calls). */
+  readonly parentCallId: string
+  /** Dispatched tool name. */
+  readonly name: string
+  /** JSON text of the normalized dispatch arguments, empty when not serializable. */
+  readonly arguments: string
+  /** Whether the sub-call is still running, settled successfully, or settled as an error. */
+  readonly state: 'running' | 'ok' | 'error'
+  /** Flattened durable result text, empty while the sub-call is running. */
+  readonly output: string
+  /** Structured failure carried by the settle event, absent on success. */
+  readonly error?: { readonly name: string; readonly code: string; readonly reason?: string }
+}
+
+/** Sub-calls of every `run_code` call, grouped by its outer call id. */
+export interface PtcDispatchProjectionView {
+  /** Root `run_code` call id to its sub-calls in start order. */
+  readonly byRoot: Readonly<Record<string, readonly PtcDispatchCallView[]>>
+}
 
 /** Payload recorded when one nested PTC mode Tool dispatch starts. */
 export interface PtcDispatchStartEventData {
@@ -66,5 +91,12 @@ declare module '@deepseek-ai/dsh-llm' {
   interface MessageSourceMap {
     /** PTC context, including deferred subcall images and host environment-reset notices. */
     'ptc-mode': { kind: 'ptc-mode' }
+  }
+}
+
+declare module '@deepseek-ai/dsh-session-projection/types' {
+  interface SessionProjectionMap {
+    /** Log-only PTC sub-calls grouped by the outer `run_code` call id, for tool views. */
+    ptcDispatches: PtcDispatchProjectionView
   }
 }

@@ -10,6 +10,7 @@ import type { Context, Events } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { z as zod } from 'zod'
 import type { Agent, RequestErrorAction } from '@deepseek-ai/dsh-agent'
+import { ACCOUNT_QUOTA_EXCEEDED_CODE, QUOTA_EXCEEDED_CODE } from '@deepseek-ai/dsh-llm'
 import type { LlmFailure, ResolvedRetryPolicy } from '@deepseek-ai/dsh-llm'
 import type {} from '@deepseek-ai/dsh-session-projection'
 import { RetryId } from './brand.ts'
@@ -20,6 +21,12 @@ export { RetryId } from './brand.ts'
 
 export const name = 'llm-retry'
 export const inject = ['agents', 'sessionProjections']
+
+/** Terminal provider failures that no retry mode may repeat. */
+const TERMINAL_FAILURE_CODES: ReadonlySet<string> = new Set([
+  QUOTA_EXCEEDED_CODE,
+  ACCOUNT_QUOTA_EXCEEDED_CODE,
+])
 
 /** This policy executor has no config; providers own `retryPolicy`. */
 export type Config = Readonly<Record<string, never>>
@@ -192,6 +199,10 @@ export async function apply(ctx: Context, config: Config = {}, internals: RetryI
     next: () => Promise<RequestErrorAction>,
   ): Promise<RequestErrorAction> {
     if (policy === undefined) return next()
+    if (TERMINAL_FAILURE_CODES.has(failure.code)) return next()
+    const retryAfter = failure.providerRetryAfterMs
+    if (failure.code === 'RATE_LIMIT' && retryAfter !== undefined
+      && Number.isFinite(retryAfter) && retryAfter > policy.maxDelayMs) return next()
     const llmRetryProjectionHandle = await projectionReady
     if (signal.aborted || ctx.fiber.uid === null || lifetime.signal.aborted) return
     if (policy.mode === 'always') {

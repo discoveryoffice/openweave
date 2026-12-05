@@ -402,12 +402,14 @@ export class BasicCompactionEngine extends CompactionEngine {
    * @param agent - idle agent whose next-turn admission this call reserves.
    * @param signal - cancellation scoped to this compaction request.
    * @param sourceCommandId - initiating command identity for presentation correlation.
+   * @param retainTokens - minimum recent tail budget kept verbatim; omit for no tail.
    * @returns the committed result, or `null` when no safe useful range exists.
    */
   override compactNow(
     agent: Agent,
     signal: AbortSignal,
     sourceCommandId?: CommandId,
+    retainTokens = 0,
   ): Promise<CompactionResult | null> {
     signal.throwIfAborted()
     try {
@@ -418,7 +420,7 @@ export class BasicCompactionEngine extends CompactionEngine {
           const range = selectCompactableRange(
             agent.session,
             this.ctx.tokenMeter.measure(agent.session),
-            0,
+            retainTokens,
           )
           if (range === null) return null
           return await compactSurfaceRegion(

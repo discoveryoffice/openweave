@@ -2,7 +2,7 @@ import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import type { Fiber } from '@deepseek-ai/cordis'
-import LlmRuntime, { createUserMessage, ToolCallId, EMPTY_RESPONSE_CODE, LlmAdapter, LlmError, expandAssistantStream, resolveRetryPolicy  } from '@deepseek-ai/dsh-llm'
+import LlmRuntime, { createUserMessage, ToolCallId, ACCOUNT_QUOTA_EXCEEDED_CODE, EMPTY_RESPONSE_CODE, QUOTA_EXCEEDED_CODE, LlmAdapter, LlmError, expandAssistantStream, resolveRetryPolicy  } from '@deepseek-ai/dsh-llm'
 import type {
   AlwaysRetryPolicyConfig,
   BackoffConfig,
@@ -413,15 +413,36 @@ describe('provider-routed retry policy', () => {
 
     await context.fiber.dispose()
     const rejected = new ScriptedAdapter([
-      new LlmError('wait too long', 'RATE_LIMIT', { providerRetryAfterMs: 10_001 }),
+      new LlmError('wait too long', 'AUTH', { providerRetryAfterMs: 10_001 }),
     ])
-    ;({ ctx: context } = await harness(rejected))
+    ;({ ctx: context } = await harness(rejected, {
+      mock: normalConfig({ retryableCodes: ['AUTH'] }),
+    }))
     const rejectedAgent = await context.agentLoop.create(SessionId('retry-after-rejected'), { provider: 'mock', model: 'mock' })
     const rejectedIdle = waitForIdle(context, rejectedAgent)
     rejectedAgent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
     await rejectedIdle
     expect(rejected.requests).toHaveLength(1)
     expect(rejectedAgent.session.snapshotEvents().some(event => event.type === 'llm/retry')).toBe(false)
+  })
+
+  it('delegates an over-cap Retry-After rate limit in always mode', async () => {
+    vi.useFakeTimers()
+    const adapter = new ScriptedAdapter([
+      new LlmError('wait too long', 'RATE_LIMIT', { providerRetryAfterMs: 10_001 }),
+    ])
+    ;({ ctx: context } = await harness(adapter, { mock: alwaysConfig() }))
+    const agent = await context.agentLoop.create(SessionId('retry-always-quota-rate-limit'), {
+      provider: 'mock',
+      model: 'mock',
+    })
+    const idle = waitForIdle(context, agent)
+    agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
+    await idle
+
+    expect(adapter.requests).toHaveLength(1)
+    expect(agent.session.snapshotEvents().some(event => event.type === 'llm/retry')).toBe(false)
+    expect(vi.getTimerCount()).toBe(0)
   })
 
   it('uses local jittered backoff when always mode receives an over-cap Retry-After', async () => {
@@ -449,6 +470,26 @@ describe('provider-routed retry policy', () => {
 
     expect(adapter.requests).toHaveLength(2)
   })
+
+  it.each([QUOTA_EXCEEDED_CODE, ACCOUNT_QUOTA_EXCEEDED_CODE])(
+    'delegates terminal %s failure in always mode without retrying',
+    async (code) => {
+      vi.useFakeTimers()
+      const adapter = new ScriptedAdapter([new LlmError(`exhausted ${code}`, code)])
+      ;({ ctx: context } = await harness(adapter, { mock: alwaysConfig() }))
+      const agent = await context.agentLoop.create(SessionId(`retry-quota-${code}`), {
+        provider: 'mock',
+        model: 'mock',
+      })
+      const idle = waitForIdle(context, agent)
+      agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
+      await idle
+
+      expect(adapter.requests).toHaveLength(1)
+      expect(agent.session.snapshotEvents().some(event => event.type === 'llm/retry')).toBe(false)
+      expect(vi.getTimerCount()).toBe(0)
+    },
+  )
 
   it('delegates non-transient failures without scheduling a timer', async () => {
     vi.useFakeTimers()

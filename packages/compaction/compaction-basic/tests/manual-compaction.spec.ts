@@ -239,6 +239,30 @@ function compactEvents(session: Session): SessionEvent[] {
 }
 
 describe('compactNow through the real loop', () => {
+  it('retains a priced recent tail when given a retainTokens budget', async () => {
+    const harness = await loopHarness()
+    const { ctx, agent, compact } = harness
+    try {
+      await seedHistory(harness)
+      const marker = `retained tail marker ${'keep me '.repeat(20)}`
+      agent.followup(createUserMessage({
+        content: [{ type: 'text', text: marker }],
+        source: { kind: 'user' },
+      }))
+      await agent.whenIdle()
+      expect(derivedText(agent.session).some(text => text.includes(marker))).toBe(true)
+
+      const result = await compact.compactNow(agent, SIGNAL, undefined, 20)
+
+      expect(result).not.toBeNull()
+      expect(derivedText(agent.session).some(text => text.includes(marker))).toBe(true)
+      expect(compact.calls[0]?.messages.some(message => message.content
+        .some(block => block.type === 'text' && block.text.includes(marker)))).toBe(false)
+    } finally {
+      await ctx.fiber.dispose()
+    }
+  })
+
   it('passes logged image omissions to the summarizer without changing the original message', async () => {
     const { ctx, agent, compact } = await loopHarness()
     try {

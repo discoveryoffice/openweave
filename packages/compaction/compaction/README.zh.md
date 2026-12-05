@@ -87,7 +87,7 @@ kind: "package-reference"
 
 `src/segments.ts` 为一个 Bot 跨多段对话提供与 cordis 无关的数据契约。`BotId` 在一系列有序的 `SegmentIdentity` 记录中保持稳定，每段由一个 Session 承载；`nextSegment()` 继承身份并记录上一段结束的原因（`handoff`、`overflow`、`workspace-change`）。`renderCheckpoint()` 生成原地检查点：`[Checkpoint N]` + 摘要 + 逐字保留的用户/其他 Bot 原话（新的优先）——超出预算的原话整条跳过而非截断，因为片段不再是逐字。`buildHandoff()` 组装开启新段的交接包：模型写的笔记、最近的原始消息、归档指针，以及私聊段才附带的带锚点入站清单。溢出时换段但不写交接笔记。
 
-该模块只定义内容。Host 侧管家驱动负责接线：监听完成的回合（`turn/end` 之后的 `agent/status` idle），用 `ctx.tokenMeter.contextPressure(session)` 读压力，套用 `stewardThresholds`/`shouldCheckSteward`/`decideStewardAction`，在长前缀之外发起一次性小模型调用，并执行 `ctx.compaction.compactNow(agent, signal)` 或 `ctx.sessions.fork(source)`。分段记录必须作为仅日志的插件记录追加（`ignorable: true`），绝不作为第二套真相；只有派生的交接/检查点文本被折叠进新段的上下文，从而保持 model-visible ⟺ logged。
+该模块只定义内容。Host 侧管家驱动负责接线：监听完成的回合（`turn/end` 之后的 `agent/status` idle），用 `ctx.tokenMeter.contextPressure(session)` 读压力，套用 `stewardThresholds`/`shouldCheckSteward`/`decideStewardAction`，在长前缀之外发起一次性小模型调用，并执行 `ctx.compaction.compactNow(agent, signal, undefined, retainTokens?)` 或 `ctx.sessions.fork(source)`。分段记录必须作为仅日志的插件记录追加（`ignorable: true`），绝不作为第二套真相；只有派生的交接/检查点文本被折叠进新段的上下文，从而保持 model-visible ⟺ logged。
 
 ### 手动失败分类
 

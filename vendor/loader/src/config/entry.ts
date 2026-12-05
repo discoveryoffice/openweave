@@ -45,6 +45,8 @@ export class Entry {
 
   public ctx: Context
   public fiber?: Fiber
+  /** Import failure of the last attempt, retained so startup can report it without re-importing. Cleared after a successful import. */
+  public importError?: unknown
   /** Raw import result before export normalization; HMR updates it after a successful reload. */
   public moduleNamespace: unknown
   public parent!: EntryGroup
@@ -227,9 +229,12 @@ export class Entry {
     try {
       moduleNamespace = await this.parent.tree.import(this.options.name, this.getOuterStack)
     } catch (error) {
+      this.importError = error
+      this.context.emit('loader/entry-failed', this, error)
       this.ctx.logger.error(error)
       return
     }
+    this.importError = undefined
     const plugin = this.loader.unwrapExports(moduleNamespace)
     await this._patchContext([])
     this.loader.showLog(this, 'apply')

@@ -222,4 +222,20 @@ describe('ToolCallTree', () => {
     expect(view.queryByTestId('keyed-skill')).toBeNull()
     expect(view.getByText('Auto review 已拒绝')).toBeTruthy()
   })
+
+  it('renders the durable spill anchor from the spills projection', () => {
+    const block = root('spilled', { name: 'bash', argsRaw: '{}' })
+    const useProjection = ((key: string, select: (value: unknown) => unknown) => {
+      if (key !== 'spills') return undefined
+      return select({ byCall: {
+        spilled: { locator: 'spill://full', retrievalHint: 'Use read_spill.', omittedBytes: 12, omittedImages: 0 },
+      } })
+    }) as ToolTreeProps['useProjection']
+    const view = render(<ToolCallTree {...props(block)} useProjection={useProjection} />)
+    const toggle = view.container.querySelector('[aria-expanded="false"]')
+    expect(toggle).not.toBeNull()
+    fireEvent.click(toggle!)
+    expect(view.getByText('spill://full')).toBeTruthy()
+    expect(view.getByText('Use read_spill.')).toBeTruthy()
+  })
 })

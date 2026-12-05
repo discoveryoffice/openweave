@@ -863,6 +863,24 @@ describe('boot', () => {
     expect(error.startup?.messages.some(message => message.args.some(arg => arg instanceof Error && arg.message.includes('missing.mjs')))).toBe(true)
   })
 
+  it('exposes Loader import failures and their retained record before the startup audit', async () => {
+    const dir = tmp()
+    const config = join(dir, 'cordis.yml')
+    writeFileSync(config, '- id: webserver\n  name: ./missing.mjs\n')
+    const seen: { id: string; error: unknown; retained: unknown }[] = []
+    const failure = await boot(NAME, config, [], (ctx) => {
+      ctx.on('loader/entry-failed', (entry, error) => {
+        seen.push({ id: entry.options.id, error, retained: entry.importError })
+      })
+    }).catch((error: unknown) => error)
+    expect(failure).toBeInstanceOf(StartupError)
+    expect(seen).toHaveLength(1)
+    expect(seen[0]?.id).toBe('webserver')
+    expect(seen[0]?.error).toBeInstanceOf(Error)
+    expect(seen[0]?.retained).toBe(seen[0]?.error)
+    expect((seen[0]?.error as Error).message).toContain('missing.mjs')
+  })
+
   it('retains warnings and errors from asynchronous failed-startup cleanup', async () => {
     const dir = tmp()
     const marker = join(dir, 'cleanup.txt')

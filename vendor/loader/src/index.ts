@@ -25,6 +25,14 @@ declare module '@deepseek-ai/cordis' {
     'exit'(signal: NodeJS.Signals): Promise<void>
     'loader/config-update'(): void
     'loader/entry-init'(entry: Entry): void
+    /**
+     * An entry's module import failed before its plugin could start. The error is
+     * also retained on the entry for startup diagnostics.
+     * @param entry - configured entry whose import failed.
+     * @param error - error raised by the module import.
+     * @mode emit
+     */
+    'loader/entry-failed'(entry: Entry, error: unknown): void
     'loader/partial-dispose'(entry: Entry, legacy: Partial<EntryOptions>, active: boolean): void
     /**
      * Volatile config values were committed into the running fiber without a remount; dispatched to the owning fiber only.

@@ -17,6 +17,7 @@ import type {} from '@deepseek-ai/dsh-attachment'
 import type {} from '@deepseek-ai/dsh-fs'
 import type { SpillPolicyExec } from './types.ts'
 import { formatSpillNotice } from './notice.ts'
+import { spillProjectionDefinition } from './spill-projection.ts'
 import { retainContent } from './retention.ts'
 import type { RetainableBlock } from './retention.ts'
 
@@ -154,4 +155,7 @@ export function apply(ctx: Context, config: Config): void {
     const content = await next()
     return await bound(dispatch.exec, content, dispatch.name, dispatch.subCallId, 'dispatch') ?? content
   }, { prepend: true })
+  ctx.inject(['sessionProjections'], async (child) => {
+    await child.sessionProjections.register(spillProjectionDefinition)
+  })
 }

@@ -56,6 +56,8 @@ kind: "package-reference"
 
 提示也会报告省略的图片数量。预算容不下预览时允许只返回提示；连提示也超出上限时保留原内容。完整结果文件保存全部已接受文字，并在每张图片的位置记录附件路径，模型可先用 `read` 读取，再用 `read_image` 查看。图片字节不复制到这个文件中。本地附件对象的持久保存独立于 spill 文件清理。
 
+挂载 `dsh-session-projection` 时，策略还会注册 `spills` 投影。它把 `tool/result` 与 `tool/ptc-dispatch` 事件上持久化的提示解析为固定大小的锚点（定位、检索提示、省略的字节数和图片数），按调用 id 存储；head/tail 预览仍只保留在日志内容中。Client 代码从 `@deepseek-ai/dsh-spill-policy/notice` 导入锚点类型，该入口同时把 `spills` 键合并到 `SessionProjectionMap`。随附的 Web 工具卡在实时与重放路径展示该锚点，无需嗅探提示文本。
+
 ### 哪些结果会受影响
 
 策略接受文字和图片序列。预算内结果、`read`、被阻止的决策、值替换以及其他内容块类型会原样通过。纯文本嵌套结果只限制日志副本。提供方或工具在此前应用的限制无法在这里恢复。
@@ -115,7 +117,7 @@ PTC 程序收到完整的规范值。含图片的子结果在转发给模型前�
 - [spill 存储服务](../spill/README.zh.md)——策略替换背后的 `saveText` 约定。
 - [dsh-spill-local](../spill-local/README.zh.md)——保存 spill 文本的本地后端。
 - [Token meter](../../llm/token-meter/README.zh.md) — 共享文字估算和模型图片计量。
-- [工具输出 spill 决策](../../../.agents/notes/implemented/architecture/2026-07-08-tool-output-spill-files.zh.md)——能力边界与设计依据。
+- [spill 子系统](../../../docs/subsystems/spill.zh.md)——能力接缝与设计依据。
 
 -----
 

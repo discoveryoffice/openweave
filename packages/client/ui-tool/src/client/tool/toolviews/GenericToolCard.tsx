@@ -4,7 +4,9 @@ import {
   IconApiOutlineRegular, IconBrowseOutlineRegular, IconCodeOutlineRegular, IconEditOutlineRegular, IconSearchOutlineRegular,
   IconSparkleRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { ToolCallOwnerProps, ToolTreeProps } from '../../contract/slots.ts'
+// Merges the `spills` key into SessionProjectionMap for useProjection.
+import type {} from '@deepseek-ai/dsh-spill-policy/notice'
+import type { ToolCallOwnerProps, ToolCallViewProps, ToolTreeProps } from '../../contract/slots.ts'
 import { readCardModel } from '../models/read-card-model.ts'
 import { diffCardModel } from '../models/diff-card-model.ts'
 import { searchCardModel } from '../models/search-card-model.ts'
@@ -28,13 +30,15 @@ const VARIANT_ICONS: Record<ToolRowVariant, ReactNode> = {
 /** Card props: the owner payload plus the render site's locale seat (plain prop). */
 export type GenericToolCardProps = ToolCallOwnerProps & {
   t: ToolTreeProps['t']
+  /** Read the durable spill anchor for this call, when its preview was truncated. */
+  useProjection?: ToolCallViewProps['useProjection'] | undefined
   /** Bind the recorded file to the original Session. */
   getFileTriggerProps: (path: string) => ContextMenuTriggerProps
 }
 
 /** @param props - current tool stage and locale. @returns its preparation or dispatched card. */
 export function GenericToolCard({
-  toolName, block, cwd, home, openFile, getFileTriggerProps, inspect, useDisclosure, t,
+  callId, toolName, block, cwd, home, openFile, getFileTriggerProps, inspect, useDisclosure, useProjection, t,
 }: GenericToolCardProps) {
   const model = toolRowModel(toolName, block, cwd, home)
   const autoReview = model.autoReviewDenial === null
@@ -45,6 +49,7 @@ export function GenericToolCard({
   const diff = diffCardModel(block)
   const search = searchCardModel(block)
   const web = webCardModel(block)
+  const anchor = useProjection?.('spills', view => view?.byCall[callId])
   // A failing exit status is the terminal card's own error signal (the call
   // itself settles isError:false), surfaced through the row's error summary.
   const state = model.state === 'ok' && terminal !== null && terminalFailed(terminal)
@@ -72,6 +77,9 @@ export function GenericToolCard({
       read={read}
       search={search}
       web={web}
+      details={anchor === undefined ? undefined : {
+        items: [{ title: anchor.locator, description: anchor.retrievalHint, fields: [] }],
+      }}
       state={state}
       filePath={model.filePath}
       onOpenFile={singleFile ? openFile : undefined}

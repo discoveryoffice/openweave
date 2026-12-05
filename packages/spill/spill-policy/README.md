@@ -56,6 +56,8 @@ Oversized results keep their original order. Each end receives half the budget r
 
 The notice also reports omitted image counts. A notice-only result is allowed when no preview fits; if the notice itself exceeds the cap, the original content stays visible. The full result file keeps all accepted text and an attachment path at each image position, so the model can use `read` and then `read_image`. Attachment bytes are not copied into this file. Local attachment objects persist independently of spill cleanup.
 
+When `dsh-session-projection` is mounted, the policy also registers the `spills` projection. It parses the durable notice on `tool/result` and `tool/ptc-dispatch` events into a fixed-size anchor (locator, retrieval guidance, omitted bytes and images) keyed by call id; the head/tail preview stays only in the logged content. Client code imports the anchor types from `@deepseek-ai/dsh-spill-policy/notice`, which also merges the `spills` key into `SessionProjectionMap`. The shipped Web tool card renders the anchor on live and replay paths without sniffing notice text.
+
 ### Which results are affected
 
 The policy accepts text/image sequences. Results within budget, `read`, blocked decisions, value replacements, and other block types pass through. Text-only nested results are bounded only in their log copies. Provider or tool limits applied before this policy cannot be recovered here.
@@ -115,7 +117,7 @@ Read these pages when the package-level contract is not enough.
 - [Spill storage service](../spill/README.md) — the `saveText` contract behind the policy's replacement.
 - [dsh-spill-local](../spill-local/README.md) — the local backend that stores the spilled text.
 - [Token meter](../../llm/token-meter/README.md) — shared text estimates and route image accounting.
-- [Tool output spill decision](../../../.agents/notes/implemented/architecture/2026-07-08-tool-output-spill-files.md) — the capability boundary and design rationale.
+- [Spill subsystem](../../../docs/subsystems/spill.md) — the capability seam and design rationale.
 
 -----
 

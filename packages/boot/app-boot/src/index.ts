@@ -1036,8 +1036,9 @@ async function importFailure(entry: Entry): Promise<unknown> {
  * Collect Loader activation failures and disabled-expression errors. Failed
  * fibers are awaited to recover their recorded rejection reason and coalesce
  * duplicate Loader notifications through the next process rejection checkpoint.
- * An entry whose import failed reports the error importing it raises now; without
- * `importNow` nothing is imported and the entry reports a failed import without the import error.
+ * An entry whose import failed reports the error Loader recorded at failure time;
+ * only entries without that record are re-imported, and `importNow` disables even
+ * that fallback, reporting a failed import without the import error.
  */
 async function inactiveEntries(ctx: Context, importNow = true): Promise<InactiveEntry[]> {
   const failures: InactiveEntry[] = []
@@ -1052,7 +1053,10 @@ async function inactiveEntries(ctx: Context, importNow = true): Promise<Inactive
     const fiber = entry.fiber
     // An entry whose import failed has no fiber, or keeps the disposed fiber of its previous activation.
     if (fiber === undefined || fiber.state === FIBER_DISPOSED) {
-      const error = importNow ? await importFailure(entry) : undefined
+      // Loader retains the import error at failure time, before composition
+      // starts. Re-import only for entries that predate that record.
+      const error = entry.importError !== undefined ? entry.importError
+        : importNow ? await importFailure(entry) : undefined
       failures.push({ entry, outcome: error === undefined
         ? { kind: 'failed', error: fiber === undefined ? 'failed to import' : `fiber state ${String(fiber.state)}` }
         : { kind: 'failed', error, phase: 'failed to import' } })

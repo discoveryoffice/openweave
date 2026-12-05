@@ -24,7 +24,11 @@ export interface PtcDispatchCallView {
   /** Flattened durable result text, empty while the sub-call is running. */
   readonly output: string
   /** Structured failure carried by the settle event, absent on success. */
-  readonly error?: { readonly name: string; readonly code: string; readonly reason?: string }
+  readonly error?: {
+    readonly name: string
+    readonly code: string
+    readonly reason?: string | undefined
+  } | undefined
 }
 
 /** Sub-calls of every `run_code` call, grouped by its outer call id. */

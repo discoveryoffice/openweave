@@ -90,10 +90,11 @@ export function applyPtcDispatchEvent(
     if (calls === undefined) return state
     const subCallId = String(event.data.subCallId)
     const index = calls.findIndex(call => call.subCallId === subCallId)
-    if (index === -1 || calls[index].state !== 'running') return state
+    const call = calls[index]
+    if (call === undefined || call.state !== 'running') return state
     const error = event.data.error
     const settled: PtcDispatchCallView = {
-      ...calls[index],
+      ...call,
       state: event.data.isError ? 'error' : 'ok',
       output: outputText(event.data.content),
       ...(error === undefined ? {} : { error }),

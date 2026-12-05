@@ -81,6 +81,8 @@ describe('ptcDispatches projection', () => {
   it('ignores a settle without a start, a repeated start, and a repeated settle', () => {
     const orphan = fold(settled(1))
     expect(orphan.view.byRoot).toEqual({})
+    const running = fold(started(1))
+    expect(applyPtcDispatchEvent(running, settled(2, { subCallId: other }))).toBe(running)
     const once = fold(started(1), settled(2))
     expect(applyPtcDispatchEvent(once, started(3))).toBe(once)
     expect(applyPtcDispatchEvent(once, settled(3))).toBe(once)
@@ -105,5 +107,6 @@ describe('ptcDispatches projection', () => {
     const state = fold(started(1), settled(2))
     expect(ptcDispatchProjectionDefinition.stateSchema.parse(state)).toEqual(state)
     expect(ptcDispatchProjectionDefinition.wire?.viewSchema.parse(state.view)).toEqual(state.view)
+    expect(ptcDispatchProjectionDefinition.wire?.view(state)).toBe(state.view)
   })
 })

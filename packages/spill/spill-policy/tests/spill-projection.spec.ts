@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { SessionLogOffset, SessionSeq, type SessionEvent } from '@deepseek-ai/dsh-session'
-import { createToolResultMessage } from '@deepseek-ai/dsh-llm'
+import { createToolResultMessage, ToolCallId } from '@deepseek-ai/dsh-llm'
+import { SpillLocator } from '@deepseek-ai/dsh-spill'
 import type {} from '../src/notice.ts'
 import { formatSpillNotice, parseSpillNotice } from '../src/notice.ts'
 import { applySpillEvent, spillProjectionDefinition, type SpillProjectionState } from '../src/spill-projection.ts'
 
 const notice = formatSpillNotice(
   { kind: 'exact', count: 1234 },
-  { locator: 'spill://session/1', retrievalHint: 'Use read_spill to retrieve it.' },
+  { locator: SpillLocator('spill://session/1'), retrievalHint: 'Use read_spill to retrieve it.' },
   2,
 )
 const preview = `first line\n\n[...]\n\nlast line\n\n${notice}`
@@ -19,13 +20,13 @@ function event<K extends SessionEvent['type']>(seq: number, type: K, data: Sessi
 function result(seq: number, text: string): SessionEvent {
   return event(seq, 'tool/result', {
     turn: 1, step: 1,
-    message: createToolResultMessage({ callId: 'call_1', content: [{ type: 'text', text }], isError: false }),
+    message: createToolResultMessage({ callId: ToolCallId('call_1'), content: [{ type: 'text', text }], isError: false }),
   })
 }
 
 function dispatch(seq: number, text: string): SessionEvent {
   return event(seq, 'tool/ptc-dispatch', {
-    rootCallId: 'run_1', parentCallId: 'run_1', subCallId: 'run_1:ptc:1',
+    rootCallId: ToolCallId('run_1'), parentCallId: ToolCallId('run_1'), subCallId: ToolCallId('run_1:ptc:1'),
     name: 'bash', arguments: {}, isError: false, content: [{ type: 'text', text }],
   })
 }
@@ -54,12 +55,12 @@ describe('spill notice parsing', () => {
   it('rejects notices that recognition accepts but parsing cannot anchor', () => {
     const valid = formatSpillNotice(
       { kind: 'exact', count: 5 },
-      { locator: 'spill://session/1', retrievalHint: 'Use read_spill to retrieve it.' },
+      { locator: SpillLocator('spill://session/1'), retrievalHint: 'Use read_spill to retrieve it.' },
     )
     const noLocation = `${valid}\n\n(broken)`
     const unknownCount = formatSpillNotice(
       { kind: 'unknown' },
-      { locator: 'spill://session/1', retrievalHint: 'Use read_spill to retrieve it.' },
+      { locator: SpillLocator('spill://session/1'), retrievalHint: 'Use read_spill to retrieve it.' },
     )
     const partial = `${valid.slice(0, valid.lastIndexOf('. '))})`
     expect(parseSpillNotice(noLocation)).toBeUndefined()

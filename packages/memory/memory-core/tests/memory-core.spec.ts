@@ -25,7 +25,7 @@ describe('createEntry and formatEntry', () => {
   })
 
   it('keeps an explicit id and renders the compatible metadata line', () => {
-    const e = entry({ body: 'prefers dark mode', source: 'self:user', id: '7f3a', pinned: true, until: '2027-01-01' })
+    const e = entry({ body: 'prefers dark mode', source: 'self:user', id: memoryEntryId('7f3a'), pinned: true, until: '2027-01-01' })
     expect(e.id).toBe(memoryEntryId('7f3a'))
     expect(formatEntry(e)).toBe(
       '- prefers dark mode [id: 7f3a; source: self:user; by: bot-1; added: 2026-11-01T00:00:00.000Z; until: 2027-01-01; pinned: user]',

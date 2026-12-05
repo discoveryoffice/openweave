@@ -50,12 +50,18 @@ describe('branded identities', () => {
   })
 })
 
+function rejection(input: SideChatClaimInput, snap: ChatSnapshot): string {
+  const outcome = claimSideChat(input, snap, [])
+  if (outcome.kind !== 'rejected') throw new Error('expected rejection')
+  return outcome.reason
+}
+
 describe('claimSideChat', () => {
   it('rejects group venue, attachments, empty questions, and missing routes', () => {
-    expect(claimSideChat(claim({ venue: 'group' }), snapshot(), []).reason).toBe('group-venue')
-    expect(claimSideChat(claim({ attachments: 1 }), snapshot(), []).reason).toBe('attachments')
-    expect(claimSideChat(claim({ question: '   ' }), snapshot(), []).reason).toBe('empty-question')
-    expect(claimSideChat(claim(), snapshot({ route: undefined }), []).reason).toBe('missing-route')
+    expect(rejection(claim({ venue: 'group' }), snapshot())).toBe('group-venue')
+    expect(rejection(claim({ attachments: 1 }), snapshot())).toBe('attachments')
+    expect(rejection(claim({ question: '   ' }), snapshot())).toBe('empty-question')
+    expect(rejection(claim(), snapshot({ route: undefined }))).toBe('missing-route')
   })
 
   it('opens a new thread when no thread exists or the latest is still answering', () => {

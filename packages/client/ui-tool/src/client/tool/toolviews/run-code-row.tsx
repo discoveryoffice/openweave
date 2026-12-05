@@ -27,7 +27,7 @@ function dispatchDetails(calls: readonly PtcDispatchCallView[], t: RunCodeRowPro
     compact: true,
     items: calls.map(call => ({
       title: call.name,
-      subtitle: call.arguments === '' ? undefined : call.arguments,
+      ...(call.arguments === '' ? {} : { subtitle: call.arguments }),
       ...(call.state === 'error'
         ? { badge: { label: t('row.failed'), tone: 'error' as const } }
         : {

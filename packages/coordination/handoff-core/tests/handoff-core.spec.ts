@@ -21,6 +21,16 @@ function delivery(overrides: Partial<DeliveryRequest> = {}): DeliveryRequest {
   }
 }
 
+function unnamed(receiptValue: string): DeliveryRequest {
+  return {
+    sender: A,
+    venue: 'private',
+    recipient: B,
+    body: 'do the work',
+    receiptValue,
+  }
+}
+
 function commit(
   ledger: Map<string, DeliveryRecord>,
   receipt: DeliveryReceipt,
@@ -90,11 +100,11 @@ describe('resolveDelivery idempotency', () => {
 
   it('never deduplicates unnamed requests', () => {
     const ledger = new Map<string, DeliveryRecord>()
-    const first = resolveDelivery(ledger, delivery({ requestId: undefined, receiptValue: 'one' }))
+    const first = resolveDelivery(ledger, unnamed('one'))
     expect(first.kind).toBe('sent')
     if (first.kind !== 'sent') throw new Error('expected sent')
     commit(ledger, first.receipt)
-    const second = resolveDelivery(ledger, delivery({ requestId: undefined, receiptValue: 'two' }))
+    const second = resolveDelivery(ledger, unnamed('two'))
     expect(second.kind).toBe('sent')
     if (second.kind !== 'sent') throw new Error('expected sent')
     expect(second.receipt.value).toBe('two')

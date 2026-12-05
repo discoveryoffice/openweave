@@ -13,11 +13,13 @@ import { probeSideChatVenue } from '../src/venue.ts'
 
 const CONFIG = { timeoutMs: 1000, fallbackOutputCap: 512 }
 
+type FixtureChunk = StreamChunk | { type: 'finish'; reason: { kind: 'future-reason' } }
+
 interface HarnessOptions {
   readonly route?: boolean
   readonly headerConfig?: Record<string, unknown>
-  readonly chunks?: readonly StreamChunk[]
-  readonly streams?: readonly (readonly StreamChunk[])[]
+  readonly chunks?: readonly FixtureChunk[]
+  readonly streams?: readonly (readonly FixtureChunk[])[]
   readonly onFirstChunk?: () => void
   readonly includeToolHistory?: boolean
   readonly includeSystem?: boolean
@@ -44,7 +46,7 @@ const TOOL_CHUNKS: readonly StreamChunk[] = [
   { type: 'finish', reason: { kind: 'tool-calls' } },
 ]
 
-async function* streamOf(chunks: readonly StreamChunk[], onFirstChunk?: () => void): AsyncIterable<StreamChunk> {
+async function* streamOf(chunks: readonly FixtureChunk[], onFirstChunk?: () => void): AsyncIterable<FixtureChunk> {
   for (const chunk of chunks) {
     onFirstChunk?.()
     yield chunk
@@ -127,11 +129,15 @@ async function harness(options: HarnessOptions = {}): Promise<Fixture> {
   return { ctx, session, agent, prepareCall }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function records(session: SessionType, type: string): readonly Record<string, unknown>[] {
   return session.snapshotEvents()
     .flatMap((event) => {
       const record = pluginRecordOf(event)
-      return record?.type === type ? [record.data] : []
+      return record?.type === type && isRecord(record.data) ? [record.data] : []
     })
 }
 

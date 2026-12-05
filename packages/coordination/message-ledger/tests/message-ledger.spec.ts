@@ -12,13 +12,20 @@ const firstAnchor = anchorId('a1')
 const secondAnchor = anchorId('a2')
 
 function input(overrides: Partial<LedgerInput> = {}): LedgerInput {
-  return {
-    sender: alice,
-    body: 'hello',
-    kind: 'message',
-    at: '2026-11-10T00:00:00Z',
-    ...overrides,
+  const base = {
+    sender: overrides.sender ?? alice,
+    body: overrides.body ?? 'hello',
+    at: overrides.at ?? '2026-11-10T00:00:00Z',
   }
+  if (overrides.kind === 'anchor') {
+    if (overrides.anchorId === undefined) throw new Error('anchor input requires anchorId')
+    return { ...base, kind: 'anchor', anchorId: overrides.anchorId }
+  }
+  if (overrides.kind === 'delivered') {
+    if (overrides.targetSeq === undefined) throw new Error('delivered input requires targetSeq')
+    return { ...base, kind: 'delivered', targetSeq: overrides.targetSeq }
+  }
+  return { ...base, kind: overrides.kind ?? 'message' }
 }
 
 function append(ledger: readonly LedgerEntry[], overrides: Partial<LedgerInput> = {}): readonly LedgerEntry[] {

@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/group-chat/protocol/README.md
+/deepseek-ai-dsh-group-chat-protocol:
+  en: ef0add91fb7b1d6b
+  zh: 450d759a0e615733
+/deepseek-ai-dsh-group-chat-protocol/three-way-routes:
+  en: 1f8a741f62c01192
+  zh: be92fcee9c7004ed
+/deepseek-ai-dsh-group-chat-protocol/mentions:
+  en: f6d7d916c050a5e0
+  zh: 2731c7adbd030443
+/deepseek-ai-dsh-group-chat-protocol/projection:
+  en: da14d5b53857afc4
+  zh: 09f75db186efd36e

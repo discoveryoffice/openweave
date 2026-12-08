@@ -368,6 +368,12 @@
       config:
         maxTasks: 256
 
+    - id: group-chat
+      name: '@deepseek-ai/dsh-group-chat-core'
+
+    - id: group-chat-tools
+      name: '@deepseek-ai/dsh-group-chat-tools'
+
     - id: tool-agent-team
       name: '@deepseek-ai/dsh-tool-agent-team'
 
